@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Docker Multi-Tier App</title>
+    <style>
+      :root { font-family: system-ui, sans-serif; color-scheme: light dark; }
+      body { max-width: 760px; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.6; }
+      button { padding: .6rem 1rem; cursor: pointer; }
+      pre { min-height: 8rem; overflow: auto; padding: 1rem; border-radius: .5rem; background: color-mix(in srgb, CanvasText 8%, Canvas); }
+      .status { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Docker Multi-Tier App</h1>
+      <p>A static Nginx frontend backed by an Express API, Redis, and PostgreSQL.</p>
+      <p class="status" id="status" role="status">Loading API status…</p>
+      <button id="refresh" type="button">Refresh API status</button>
+      <pre id="result" aria-live="polite"></pre>
+    </main>
+    <script>
+      const statusText = document.querySelector('#status');
+      const result = document.querySelector('#result');
+
+      async function refreshStatus() {
+        statusText.textContent = 'Connecting to the API…';
+        try {
+          const response = await fetch('/api/status', { cache: 'no-store' });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.message || `Request failed (${response.status})`);
+          statusText.textContent = 'All tiers are responding.';
+          result.textContent = JSON.stringify(payload, null, 2);
+        } catch (error) {
+          statusText.textContent = 'The API is currently unavailable.';
+          result.textContent = error.message;
+        }
+      }
+
+      document.querySelector('#refresh').addEventListener('click', refreshStatus);
+      refreshStatus();
+    </script>
+  </body>
+</html>
